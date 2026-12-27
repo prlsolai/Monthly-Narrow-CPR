@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSE Narrow Monthly CPR & 1H Camarilla R3 Scanner</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card: #111827;
+            --card-hover: #1f2937;
+            --border: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --purple: #a78bfa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+        }
+        .container { max-width: 1180px; margin: 0 auto; }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+        .subtitle { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+        .timestamp {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: var(--accent);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .stat-value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; color: #fff; }
+        .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tab-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tab-btn:hover { background: var(--card-hover); color: #fff; }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0b0f19;
+            border-color: var(--accent);
+        }
+        .search-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            min-width: 220px;
+        }
+        .search-box:focus { outline: none; border-color: var(--accent); }
+        .table-wrap {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th {
+            text-align: left;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.02);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        th.num, td.num { text-align: right; }
+        .sym-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .sym-link:hover { text-decoration: underline; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-ultra { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+        .badge-narrow { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+        .r3-val { color: var(--amber); font-weight: 600; }
+        .break-val { color: var(--green); font-weight: 700; }
+        .pos { color: var(--green); font-weight: 600; }
+        .time-pill {
+            background: rgba(167, 139, 250, 0.15);
+            color: var(--purple);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 36px 16px;
+            white-space: normal;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>NSE Narrow Monthly CPR &amp; 1H Camarilla R3 Scanner</h1>
+            <div class="subtitle">Nifty 500 Universe • Narrow CPR (&lt; 0.50%) • 1H Camarilla R3 Breakout Engine</div>
+        </div>
+        <div class="timestamp">Last Updated: 27 Dec 2026, 07:05 PM IST</div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">1H Camarilla R3 Breakouts</div>
+            <div class="stat-value" style="color: var(--green);">0</div>
+            <div class="stat-sub">Completed 1H closes above Monthly R3</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">December 2026 Narrow CPR</div>
+            <div class="stat-value" style="color: var(--accent);">0</div>
+            <div class="stat-sub">Active intraday breakout watchlist</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">January 2027 Watchlist</div>
+            <div class="stat-value" style="color: var(--amber);">42</div>
+            <div class="stat-sub">Updated at month-end EOD</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="tabs">
+            <button class="tab-btn " onclick="switchTab('breakouts', this)">
+                1H Camarilla R3 Breakouts (0)
+            </button>
+            <button class="tab-btn " onclick="switchTab('active', this)">
+                December 2026 Narrow CPR (0)
+            </button>
+            <button class="tab-btn active" onclick="switchTab('next', this)">
+                January 2027 Watchlist (42)
+            </button>
+        </div>
+        <input type="text" id="symbolSearch" class="search-box" placeholder="Filter symbol (e.g. RELIANCE)..." onkeyup="filterTables()">
+    </div>
+
+    <div id="panel-breakouts" class="tab-panel ">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Breakout Candle (IST)</th>
+                        <th>Symbol</th>
+                        <th class="num">CPR Width</th>
+                        <th class="num">Monthly Cam R3</th>
+                        <th class="num">1H Close</th>
+                        <th class="num">% Above R3</th>
+                        <th class="num">Monthly CPR (BC–TC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="7" class="empty-msg">No 1H Camarilla R3 breakouts triggered yet. Alerts populate automatically at 10:15–15:15 IST.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="panel-active" class="tab-panel ">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="num">#</th>
+                        <th>Symbol</th>
+                        <th class="num">CPR Width</th>
+                        <th class="num">Prev Month Close</th>
+                        <th class="num">Monthly CPR (BC–TC)</th>
+                        <th class="num">Monthly Cam R3</th>
+                        <th class="num">Dist. to R3</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="7" class="empty-msg">No stocks loaded for this list yet. Run the scanner or wait for month-end EOD.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="panel-next" class="tab-panel active">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="num">#</th>
+                        <th>Symbol</th>
+                        <th class="num">CPR Width</th>
+                        <th class="num">Month-End Close</th>
+                        <th class="num">Next Month CPR (BC–TC)</th>
+                        <th class="num">Next Month Cam R3</th>
+                        <th class="num">Dist. to R3</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+            <tr>
+                <td class="num">1</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:TATACONSUM" target="_blank" rel="noopener" class="sym-link">TATACONSUM ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.006%</span></td>
+                <td class="num">₹1,140.00</td>
+                <td class="num">₹1,139.90 – ₹1,139.97</td>
+                <td class="num r3-val">₹1,157.44</td>
+                <td class="num">+1.53%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">2</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ABREL" target="_blank" rel="noopener" class="sym-link">ABREL ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.008%</span></td>
+                <td class="num">₹1,265.00</td>
+                <td class="num">₹1,264.85 – ₹1,264.95</td>
+                <td class="num r3-val">₹1,301.44</td>
+                <td class="num">+2.88%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">3</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:WELCORP" target="_blank" rel="noopener" class="sym-link">WELCORP ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.015%</span></td>
+                <td class="num">₹2,283.00</td>
+                <td class="num">₹2,283.17 – ₹2,283.50</td>
+                <td class="num r3-val">₹2,365.22</td>
+                <td class="num">+3.60%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">4</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:LT" target="_blank" rel="noopener" class="sym-link">LT ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.029%</span></td>
+                <td class="num">₹4,220.00</td>
+                <td class="num">₹4,220.62 – ₹4,221.85</td>
+                <td class="num r3-val">₹4,298.02</td>
+                <td class="num">+1.85%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">5</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:KPRMILL" target="_blank" rel="noopener" class="sym-link">KPRMILL ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.033%</span></td>
+                <td class="num">₹1,226.20</td>
+                <td class="num">₹1,226.40 – ₹1,226.80</td>
+                <td class="num r3-val">₹1,253.81</td>
+                <td class="num">+2.25%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">6</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:TORNTPHARM" target="_blank" rel="noopener" class="sym-link">TORNTPHARM ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.036%</span></td>
+                <td class="num">₹5,115.00</td>
+                <td class="num">₹5,112.25 – ₹5,114.08</td>
+                <td class="num r3-val">₹5,228.99</td>
+                <td class="num">+2.23%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">7</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:PETRONET" target="_blank" rel="noopener" class="sym-link">PETRONET ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.039%</span></td>
+                <td class="num">₹339.90</td>
+                <td class="num">₹339.70 – ₹339.83</td>
+                <td class="num r3-val">₹347.43</td>
+                <td class="num">+2.22%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">8</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:LTTS" target="_blank" rel="noopener" class="sym-link">LTTS ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.040%</span></td>
+                <td class="num">₹4,538.90</td>
+                <td class="num">₹4,536.15 – ₹4,537.98</td>
+                <td class="num r3-val">₹4,666.47</td>
+                <td class="num">+2.81%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">9</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:M&M" target="_blank" rel="noopener" class="sym-link">M&M ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.046%</span></td>
+                <td class="num">₹3,442.00</td>
+                <td class="num">₹3,439.65 – ₹3,441.22</td>
+                <td class="num r3-val">₹3,498.29</td>
+                <td class="num">+1.64%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">10</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ANANDRATHI" target="_blank" rel="noopener" class="sym-link">ANANDRATHI ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.048%</span></td>
+                <td class="num">₹2,480.00</td>
+                <td class="num">₹2,480.60 – ₹2,481.80</td>
+                <td class="num r3-val">₹2,536.15</td>
+                <td class="num">+2.26%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">11</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:EMBASSY" target="_blank" rel="noopener" class="sym-link">EMBASSY ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.049%</span></td>
+                <td class="num">₹426.69</td>
+                <td class="num">₹426.38 – ₹426.59</td>
+                <td class="num r3-val">₹431.30</td>
+                <td class="num">+1.08%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">12</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:AJANTPHARM" target="_blank" rel="noopener" class="sym-link">AJANTPHARM ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.066%</span></td>
+                <td class="num">₹3,311.40</td>
+                <td class="num">₹3,312.50 – ₹3,314.70</td>
+                <td class="num r3-val">₹3,366.56</td>
+                <td class="num">+1.67%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">13</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:KPIL" target="_blank" rel="noopener" class="sym-link">KPIL ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.092%</span></td>
+                <td class="num">₹1,312.00</td>
+                <td class="num">₹1,310.20 – ₹1,311.40</td>
+                <td class="num r3-val">₹1,334.61</td>
+                <td class="num">+1.72%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">14</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:CPPLUS" target="_blank" rel="noopener" class="sym-link">CPPLUS ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.112%</span></td>
+                <td class="num">₹4,395.00</td>
+                <td class="num">₹4,397.47 – ₹4,402.40</td>
+                <td class="num r3-val">₹4,548.67</td>
+                <td class="num">+3.50%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">15</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:GRASIM" target="_blank" rel="noopener" class="sym-link">GRASIM ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.113%</span></td>
+                <td class="num">₹3,123.40</td>
+                <td class="num">₹3,118.10 – ₹3,121.63</td>
+                <td class="num r3-val">₹3,184.94</td>
+                <td class="num">+1.97%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">16</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:GMDCLTD" target="_blank" rel="noopener" class="sym-link">GMDCLTD ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.122%</span></td>
+                <td class="num">₹452.50</td>
+                <td class="num">₹451.68 – ₹452.23</td>
+                <td class="num r3-val">₹472.48</td>
+                <td class="num">+4.42%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">17</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:MRF" target="_blank" rel="noopener" class="sym-link">MRF ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.134%</span></td>
+                <td class="num">₹130,420.00</td>
+                <td class="num">₹130,507.50 – ₹130,682.50</td>
+                <td class="num r3-val">₹132,222.62</td>
+                <td class="num">+1.38%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">18</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:BAJAJFINSV" target="_blank" rel="noopener" class="sym-link">BAJAJFINSV ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.148%</span></td>
+                <td class="num">₹1,823.70</td>
+                <td class="num">₹1,825.05 – ₹1,827.75</td>
+                <td class="num r3-val">₹1,868.66</td>
+                <td class="num">+2.47%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">19</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:TORNTPOWER" target="_blank" rel="noopener" class="sym-link">TORNTPOWER ↗</a></td>
+                <td class="num"><span class="badge badge-ultra">0.188%</span></td>
+                <td class="num">₹1,165.00</td>
+                <td class="num">₹1,166.10 – ₹1,168.30</td>
+                <td class="num r3-val">₹1,185.13</td>
+                <td class="num">+1.73%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">20</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:BAJFINANCE" target="_blank" rel="noopener" class="sym-link">BAJFINANCE ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.201%</span></td>
+                <td class="num">₹1,075.00</td>
+                <td class="num">₹1,076.08 – ₹1,078.25</td>
+                <td class="num r3-val">₹1,094.06</td>
+                <td class="num">+1.77%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">21</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:PWL" target="_blank" rel="noopener" class="sym-link">PWL ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.241%</span></td>
+                <td class="num">₹143.10</td>
+                <td class="num">₹142.58 – ₹142.93</td>
+                <td class="num r3-val">₹147.60</td>
+                <td class="num">+3.14%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">22</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:LLOYDSME" target="_blank" rel="noopener" class="sym-link">LLOYDSME ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.244%</span></td>
+                <td class="num">₹1,564.80</td>
+                <td class="num">₹1,566.72 – ₹1,570.55</td>
+                <td class="num r3-val">₹1,614.60</td>
+                <td class="num">+3.18%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">23</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:BBOX" target="_blank" rel="noopener" class="sym-link">BBOX ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.248%</span></td>
+                <td class="num">₹1,019.20</td>
+                <td class="num">₹1,020.47 – ₹1,023.00</td>
+                <td class="num r3-val">₹1,097.30</td>
+                <td class="num">+7.66%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">24</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:TATACAP" target="_blank" rel="noopener" class="sym-link">TATACAP ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.256%</span></td>
+                <td class="num">₹337.80</td>
+                <td class="num">₹338.23 – ₹339.10</td>
+                <td class="num r3-val">₹343.08</td>
+                <td class="num">+1.56%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">25</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:INDHOTEL" target="_blank" rel="noopener" class="sym-link">INDHOTEL ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.262%</span></td>
+                <td class="num">₹880.00</td>
+                <td class="num">₹876.55 – ₹878.85</td>
+                <td class="num r3-val">₹911.65</td>
+                <td class="num">+3.60%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">26</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:HINDALCO" target="_blank" rel="noopener" class="sym-link">HINDALCO ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.280%</span></td>
+                <td class="num">₹919.55</td>
+                <td class="num">₹915.70 – ₹918.27</td>
+                <td class="num r3-val">₹932.89</td>
+                <td class="num">+1.45%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">27</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:BIRET" target="_blank" rel="noopener" class="sym-link">BIRET ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.300%</span></td>
+                <td class="num">₹317.48</td>
+                <td class="num">₹316.05 – ₹317.01</td>
+                <td class="num r3-val">₹319.87</td>
+                <td class="num">+0.75%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">28</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ALKEM" target="_blank" rel="noopener" class="sym-link">ALKEM ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.326%</span></td>
+                <td class="num">₹5,275.50</td>
+                <td class="num">₹5,249.75 – ₹5,266.92</td>
+                <td class="num r3-val">₹5,380.96</td>
+                <td class="num">+2.00%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">29</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:LICHSGFIN" target="_blank" rel="noopener" class="sym-link">LICHSGFIN ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.328%</span></td>
+                <td class="num">₹572.00</td>
+                <td class="num">₹572.94 – ₹574.83</td>
+                <td class="num r3-val">₹597.40</td>
+                <td class="num">+4.44%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">30</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ABDL" target="_blank" rel="noopener" class="sym-link">ABDL ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.340%</span></td>
+                <td class="num">₹846.80</td>
+                <td class="num">₹842.50 – ₹845.37</td>
+                <td class="num r3-val">₹887.64</td>
+                <td class="num">+4.82%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">31</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:BAJAJ-AUTO" target="_blank" rel="noopener" class="sym-link">BAJAJ-AUTO ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.345%</span></td>
+                <td class="num">₹10,385.00</td>
+                <td class="num">₹10,403.00 – ₹10,439.00</td>
+                <td class="num r3-val">₹10,644.60</td>
+                <td class="num">+2.50%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">32</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:RAINBOW" target="_blank" rel="noopener" class="sym-link">RAINBOW ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.346%</span></td>
+                <td class="num">₹1,316.00</td>
+                <td class="num">₹1,309.20 – ₹1,313.73</td>
+                <td class="num r3-val">₹1,354.83</td>
+                <td class="num">+2.95%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">33</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ABB" target="_blank" rel="noopener" class="sym-link">ABB ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.362%</span></td>
+                <td class="num">₹7,570.00</td>
+                <td class="num">₹7,529.00 – ₹7,556.33</td>
+                <td class="num r3-val">₹7,723.45</td>
+                <td class="num">+2.03%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">34</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ACE" target="_blank" rel="noopener" class="sym-link">ACE ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.381%</span></td>
+                <td class="num">₹1,324.70</td>
+                <td class="num">₹1,327.23 – ₹1,332.30</td>
+                <td class="num r3-val">₹1,365.78</td>
+                <td class="num">+3.10%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">35</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:APARINDS" target="_blank" rel="noopener" class="sym-link">APARINDS ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.397%</span></td>
+                <td class="num">₹14,960.00</td>
+                <td class="num">₹14,989.83 – ₹15,049.50</td>
+                <td class="num r3-val">₹15,572.98</td>
+                <td class="num">+4.10%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">36</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:MEESHO" target="_blank" rel="noopener" class="sym-link">MEESHO ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.400%</span></td>
+                <td class="num">₹265.50</td>
+                <td class="num">₹266.03 – ₹267.10</td>
+                <td class="num r3-val">₹271.74</td>
+                <td class="num">+2.35%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">37</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ACMESOLAR" target="_blank" rel="noopener" class="sym-link">ACMESOLAR ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.424%</span></td>
+                <td class="num">₹407.00</td>
+                <td class="num">₹407.87 – ₹409.60</td>
+                <td class="num r3-val">₹421.85</td>
+                <td class="num">+3.65%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">38</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:GLAND" target="_blank" rel="noopener" class="sym-link">GLAND ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.433%</span></td>
+                <td class="num">₹3,361.00</td>
+                <td class="num">₹3,368.32 – ₹3,382.95</td>
+                <td class="num r3-val">₹3,444.02</td>
+                <td class="num">+2.47%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">39</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:MARICO" target="_blank" rel="noopener" class="sym-link">MARICO ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.451%</span></td>
+                <td class="num">₹950.00</td>
+                <td class="num">₹943.60 – ₹947.87</td>
+                <td class="num r3-val">₹965.62</td>
+                <td class="num">+1.64%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">40</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:ADANIPOWER" target="_blank" rel="noopener" class="sym-link">ADANIPOWER ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.460%</span></td>
+                <td class="num">₹191.00</td>
+                <td class="num">₹191.44 – ₹192.32</td>
+                <td class="num r3-val">₹197.67</td>
+                <td class="num">+3.49%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">41</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:HDFCBANK" target="_blank" rel="noopener" class="sym-link">HDFCBANK ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.490%</span></td>
+                <td class="num">₹859.80</td>
+                <td class="num">₹861.92 – ₹866.15</td>
+                <td class="num r3-val">₹870.88</td>
+                <td class="num">+1.29%</td>
+            </tr>
+            
+            <tr>
+                <td class="num">42</td>
+                <td><a href="https://www.tradingview.com/chart/?symbol=NSE:COFORGE" target="_blank" rel="noopener" class="sym-link">COFORGE ↗</a></td>
+                <td class="num"><span class="badge badge-narrow">0.496%</span></td>
+                <td class="num">₹2,180.00</td>
+                <td class="num">₹2,185.43 – ₹2,196.30</td>
+                <td class="num r3-val">₹2,266.19</td>
+                <td class="num">+3.95%</td>
+            </tr>
+            
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        Click any symbol to open its live TradingView NSE chart. Automatically updated via GitHub Actions.
+    </footer>
+</div>
+
+<script>
+function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tabId).classList.add('active');
+    btn.classList.add('active');
+}
+
+function filterTables() {
+    const q = document.getElementById('symbolSearch').value.toUpperCase();
+    document.querySelectorAll('tbody tr').forEach(row => {
+        if (row.querySelector('.empty-msg')) return;
+        row.style.display = row.textContent.toUpperCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>
