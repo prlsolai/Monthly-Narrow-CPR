@@ -37,8 +37,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "${{ github.event.schedule }}" == "45 10 25-31 * 1-5" ] || [ "${{ github.event.inputs.mode }}" == "monthend" ]; then
+          if [ "${{ github.event.inputs.mode }}" == "monthend" ]; then
+            python monthly_cpr_camarilla_scanner.py --mode monthend --force
+          elif [ "${{ github.event.schedule }}" == "45 10 25-31 * 1-5" ]; then
             python monthly_cpr_camarilla_scanner.py --mode monthend
           else
             python monthly_cpr_camarilla_scanner.py --mode hourly
           fi
+
