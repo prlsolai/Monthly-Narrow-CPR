@@ -246,12 +246,12 @@
     },
     {
       "symbol": "IOC",
-      "close": 142.91,
-      "pivot": 142.42,
+      "close": 139.99,
+      "pivot": 139.51,
       "cpr_width": 0.344,
-      "bc": 142.17,
-      "tc": 142.67,
-      "cam_r3": 148.23
+      "bc": 139.27,
+      "tc": 139.75,
+      "cam_r3": 145.2
     },
     {
       "symbol": "KPIL",
@@ -717,5 +717,5 @@
     }
   ],
   "hourly_breakouts": [],
-  "last_updated": "2026-12-29 18:39 IST"
+  "last_updated": "2026-12-30 17:51 IST"
 }
