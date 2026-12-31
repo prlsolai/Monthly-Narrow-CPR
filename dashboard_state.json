@@ -74,15 +74,6 @@
       "cam_r3": 243.08
     },
     {
-      "symbol": "HEGAM",
-      "close": 277.37,
-      "pivot": 277.58,
-      "cpr_width": 0.077,
-      "bc": 277.48,
-      "tc": 277.69,
-      "cam_r3": 299.21
-    },
-    {
       "symbol": "GABRIEL",
       "close": 1518.2,
       "pivot": 1519.4,
@@ -717,5 +708,5 @@
     }
   ],
   "hourly_breakouts": [],
-  "last_updated": "2026-12-30 17:51 IST"
+  "last_updated": "2026-12-31 18:15 IST"
 }
